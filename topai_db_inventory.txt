@@ -1,0 +1,211 @@
+DB size: 498028544 bytes
+
+
+============================================================
+bot_events: 120 rows
+CREATE TABLE bot_events(
+          id INTEGER PRIMARY KEY, session_id INTEGER NOT NULL, ts TEXT NOT NULL,
+          level TEXT NOT NULL, event TEXT NOT NULL, details TEXT,
+          FOREIGN KEY(session_id) REFERENCES sessions(id)
+        )
+  id (INTEGER)
+  session_id (INTEGER)
+  ts (TEXT)
+  level (TEXT)
+  event (TEXT)
+  details (TEXT)
+
+============================================================
+equity_points: 15749 rows
+CREATE TABLE equity_points(
+          id INTEGER PRIMARY KEY, session_id INTEGER NOT NULL, ts TEXT NOT NULL,
+          balance TEXT NOT NULL, equity TEXT NOT NULL, open_positions INTEGER NOT NULL,
+          FOREIGN KEY(session_id) REFERENCES sessions(id)
+        )
+  id (INTEGER)
+  session_id (INTEGER)
+  ts (TEXT)
+  balance (TEXT)
+  equity (TEXT)
+  open_positions (INTEGER)
+
+============================================================
+market_observations: 218998 rows
+CREATE TABLE market_observations(
+          id INTEGER PRIMARY KEY, session_id INTEGER NOT NULL, ts TEXT NOT NULL,
+          symbol TEXT NOT NULL, mid TEXT NOT NULL, features_json TEXT NOT NULL,
+          regime TEXT NOT NULL, score REAL NOT NULL, decision TEXT NOT NULL,
+          accepted INTEGER NOT NULL DEFAULT 0, candidate_side TEXT, candidate_mode TEXT,
+          entry_timing TEXT, pullback_depth_bps REAL,
+          FOREIGN KEY(session_id) REFERENCES sessions(id)
+        )
+  id (INTEGER)
+  session_id (INTEGER)
+  ts (TEXT)
+  symbol (TEXT)
+  mid (TEXT)
+  features_json (TEXT)
+  regime (TEXT)
+  score (REAL)
+  decision (TEXT)
+  accepted (INTEGER)
+  candidate_side (TEXT)
+  candidate_mode (TEXT)
+  entry_timing (TEXT)
+  pullback_depth_bps (REAL)
+
+============================================================
+paper_positions: 0 rows
+CREATE TABLE paper_positions(
+          symbol TEXT PRIMARY KEY, session_id INTEGER NOT NULL, side TEXT NOT NULL,
+          qty TEXT NOT NULL, entry_price TEXT NOT NULL, opened_at TEXT NOT NULL,
+          mode TEXT NOT NULL, features_json TEXT NOT NULL
+        )
+  symbol (TEXT)
+  session_id (INTEGER)
+  side (TEXT)
+  qty (TEXT)
+  entry_price (TEXT)
+  opened_at (TEXT)
+  mode (TEXT)
+  features_json (TEXT)
+
+============================================================
+post_only_probes: 11793 rows
+CREATE TABLE post_only_probes(
+          id INTEGER PRIMARY KEY, session_id INTEGER NOT NULL, created_at TEXT NOT NULL,
+          symbol TEXT NOT NULL, side TEXT NOT NULL, quote_price TEXT NOT NULL, qty TEXT NOT NULL,
+          queue_ahead_initial TEXT NOT NULL, queue_ahead_remaining TEXT NOT NULL,
+          filled_qty TEXT NOT NULL DEFAULT '0', status TEXT NOT NULL,
+          maker_fee_rate REAL NOT NULL, ttl_s REAL NOT NULL, filled_at TEXT,
+          markout_5s_net_bps REAL, markout_15s_net_bps REAL,
+          markout_30s_net_bps REAL, markout_60s_net_bps REAL,
+          FOREIGN KEY(session_id) REFERENCES sessions(id)
+        )
+  id (INTEGER)
+  session_id (INTEGER)
+  created_at (TEXT)
+  symbol (TEXT)
+  side (TEXT)
+  quote_price (TEXT)
+  qty (TEXT)
+  queue_ahead_initial (TEXT)
+  queue_ahead_remaining (TEXT)
+  filled_qty (TEXT)
+  status (TEXT)
+  maker_fee_rate (REAL)
+  ttl_s (REAL)
+  filled_at (TEXT)
+  markout_5s_net_bps (REAL)
+  markout_15s_net_bps (REAL)
+  markout_30s_net_bps (REAL)
+  markout_60s_net_bps (REAL)
+
+============================================================
+raw_public_trades: 500000 rows
+CREATE TABLE raw_public_trades(
+          id INTEGER PRIMARY KEY, ts TEXT NOT NULL, exchange_ts_ms INTEGER NOT NULL,
+          symbol TEXT NOT NULL, side TEXT NOT NULL, price TEXT NOT NULL, qty TEXT NOT NULL,
+          trade_id TEXT
+        )
+  id (INTEGER)
+  ts (TEXT)
+  exchange_ts_ms (INTEGER)
+  symbol (TEXT)
+  side (TEXT)
+  price (TEXT)
+  qty (TEXT)
+  trade_id (TEXT)
+
+============================================================
+sessions: 4 rows
+CREATE TABLE sessions(
+          id INTEGER PRIMARY KEY, started_at TEXT NOT NULL, ended_at TEXT,
+          initial_balance TEXT NOT NULL, ending_balance TEXT, ending_equity TEXT,
+          status TEXT NOT NULL, version TEXT NOT NULL, notes TEXT
+        )
+  id (INTEGER)
+  started_at (TEXT)
+  ended_at (TEXT)
+  initial_balance (TEXT)
+  ending_balance (TEXT)
+  ending_equity (TEXT)
+  status (TEXT)
+  version (TEXT)
+  notes (TEXT)
+
+============================================================
+trade_decisions: 218998 rows
+CREATE TABLE trade_decisions(
+          id INTEGER PRIMARY KEY, session_id INTEGER NOT NULL, ts TEXT NOT NULL,
+          symbol TEXT NOT NULL, regime TEXT NOT NULL, score REAL NOT NULL,
+          accepted INTEGER NOT NULL, reason TEXT NOT NULL, side TEXT, mode TEXT,
+          opportunity_bps REAL, target_bps REAL, stop_bps REAL, cost_bps REAL,
+          holding_horizon_s INTEGER NOT NULL DEFAULT 180, features_json TEXT NOT NULL,
+          entry_timing TEXT, pullback_depth_bps REAL,
+          FOREIGN KEY(session_id) REFERENCES sessions(id)
+        )
+  id (INTEGER)
+  session_id (INTEGER)
+  ts (TEXT)
+  symbol (TEXT)
+  regime (TEXT)
+  score (REAL)
+  accepted (INTEGER)
+  reason (TEXT)
+  side (TEXT)
+  mode (TEXT)
+  opportunity_bps (REAL)
+  target_bps (REAL)
+  stop_bps (REAL)
+  cost_bps (REAL)
+  holding_horizon_s (INTEGER)
+  features_json (TEXT)
+  entry_timing (TEXT)
+  pullback_depth_bps (REAL)
+
+============================================================
+trades: 25 rows
+CREATE TABLE trades(
+          id INTEGER PRIMARY KEY, session_id INTEGER NOT NULL, symbol TEXT NOT NULL,
+          side TEXT NOT NULL, qty TEXT NOT NULL, entry_price TEXT NOT NULL, exit_price TEXT NOT NULL,
+          gross_pnl TEXT NOT NULL, fees TEXT NOT NULL, net_pnl TEXT NOT NULL,
+          opened_at TEXT NOT NULL, closed_at TEXT NOT NULL, duration_s REAL NOT NULL,
+          exit_reason TEXT NOT NULL, mode TEXT NOT NULL, regime TEXT NOT NULL,
+          signal_score REAL NOT NULL, target_bps REAL NOT NULL, stop_bps REAL NOT NULL,
+          round_trip_cost_bps REAL NOT NULL, mfe_bps REAL NOT NULL, mae_bps REAL NOT NULL,
+          mfe_60s_bps REAL, mfe_120s_bps REAL, mfe_180s_bps REAL, mfe_300s_bps REAL,
+          holding_horizon_s INTEGER NOT NULL DEFAULT 180, entry_features_json TEXT NOT NULL,
+          entry_timing TEXT NOT NULL DEFAULT 'early_impulse', pullback_depth_bps REAL NOT NULL DEFAULT 0,
+          FOREIGN KEY(session_id) REFERENCES sessions(id)
+        )
+  id (INTEGER)
+  session_id (INTEGER)
+  symbol (TEXT)
+  side (TEXT)
+  qty (TEXT)
+  entry_price (TEXT)
+  exit_price (TEXT)
+  gross_pnl (TEXT)
+  fees (TEXT)
+  net_pnl (TEXT)
+  opened_at (TEXT)
+  closed_at (TEXT)
+  duration_s (REAL)
+  exit_reason (TEXT)
+  mode (TEXT)
+  regime (TEXT)
+  signal_score (REAL)
+  target_bps (REAL)
+  stop_bps (REAL)
+  round_trip_cost_bps (REAL)
+  mfe_bps (REAL)
+  mae_bps (REAL)
+  mfe_60s_bps (REAL)
+  mfe_120s_bps (REAL)
+  mfe_180s_bps (REAL)
+  mfe_300s_bps (REAL)
+  holding_horizon_s (INTEGER)
+  entry_features_json (TEXT)
+  entry_timing (TEXT)
+  pullback_depth_bps (REAL)

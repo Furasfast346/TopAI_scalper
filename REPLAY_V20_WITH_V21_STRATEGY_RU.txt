@@ -1,0 +1,40 @@
+TopAI V21 strategy replay — source session 1
+DIAGNOSTIC ONLY; this is not a fill-accurate backtest or profit estimate.
+Feature source: trade_decisions.features_json (legacy diagnostic export)
+Feature rows: 354853; parse errors: 0; raw public trades retained: 200000
+Symbols / rows: BTCUSDT=115986, ETHUSDT=124713, SOLUSDT=114154
+Median snapshot interval: 1.01s
+Snapshots with non-zero event-OFI updates: 100.0%
+Note: older V20 snapshots do not contain received_monotonic_ms. The replay uses exchange timestamp_ms and may underrepresent local receive-time continuity.
+
+Decision reasons:
+  microstructure_confirmation_incomplete: 214720 (60.5%)
+  volatility_budget_below_cost: 64284 (18.1%)
+  late_move_waiting_retest: 61076 (17.2%)
+  mature_move_lacks_reclaim: 9060 (2.6%)
+  range_reversion_not_confirmed: 3508 (1.0%)
+  warming_up: 1968 (0.6%)
+  trend_momentum_conflict: 215 (0.1%)
+  volatility_shock: 15 (0.0%)
+  signal_generated: 6 (0.0%)
+  spread_too_wide: 1 (0.0%)
+
+Candidate snapshots: 64290; distinct episodes: 11829
+Research-only candidate snapshots: 64284; non-research candidate snapshots: 6; research-only episodes: 11827; non-research episodes: 2
+Entry timing among candidate snapshots:
+  orderflow_confirmation: 46100
+  mature_move_reduced_size: 17773
+  pullback_reclaim: 212
+  range_absorption: 205
+
+Forward path after signal episodes (mid snapshots; bps):
+Horizon | n | avg endpoint | avg MFE | avg MAE | MFE >= cost
+ 10s | 11829 | +0.58 | 1.56 | 0.77 | 0.2%
+ 30s | 11814 | +0.63 | 2.90 | 1.95 | 1.2%
+ 60s | 11800 | +0.69 | 4.24 | 3.16 | 3.5%
+120s | 11777 | +0.71 | 6.20 | 5.00 | 9.2%
+180s | 11753 | +0.82 | 7.70 | 6.34 | 14.0%
+300s | 11730 | +0.93 | 10.03 | 8.53 | 22.3%
+
+Limits: snapshots are sparse and can miss intrawindow extremes; no bid/ask fills, exact L2 VWAP, latency, queue priority, stop ordering or funding are simulated. A positive mid-price path does not establish executable edge.
+Use this diagnostic to find decision bottlenecks only. Validate profitability on multiple unseen PAPER sessions and event-level replay.

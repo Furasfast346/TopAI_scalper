@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "topai-scalper"
+version = "21.0.0"
+description = "TopAI Scalper v21.0.0 — paper-only Bybit market research and execution simulator"
+requires-python = ">=3.11"
+dependencies = ["aiohttp>=3.9,<4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project.scripts]
+topai-report = "topai_scalper.reporting.report:main"
+topai-edge-study = "topai_scalper.research.edge_study:main"
+topai-strategy-replay = "topai_scalper.research.strategy_replay:main"
+topai-backup = "topai_scalper.reporting.backup:main"
