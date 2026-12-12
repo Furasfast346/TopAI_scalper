@@ -2,35 +2,36 @@ from __future__ import annotations
 
 import argparse
 import csv
+from contextlib import closing
 import sqlite3
 from pathlib import Path
 
 
 def create_report(db_path: str, out_dir: str | None = None) -> str:
-    conn = sqlite3.connect(db_path)
-    conn.row_factory = sqlite3.Row
-    sessions = conn.execute("SELECT * FROM sessions ORDER BY id DESC").fetchall()
-    if not sessions:
-        conn.close()
-        return "Database has no sessions."
-    sid = sessions[0]["id"]
-    trades = conn.execute("SELECT * FROM trades WHERE session_id=? ORDER BY closed_at", (sid,)).fetchall()
-    decisions = conn.execute("SELECT * FROM trade_decisions WHERE session_id=?", (sid,)).fetchall()
-    observations = conn.execute("SELECT COUNT(*) FROM market_observations WHERE session_id=?", (sid,)).fetchone()[0]
-    events = conn.execute(
-        "SELECT event,details FROM bot_events WHERE session_id=? AND event IN ('SESSION_START','UNIVERSE_SELECTION') ORDER BY id",
-        (sid,),
-    ).fetchall()
-    try:
-        post_only_rows = conn.execute(
-            "SELECT status,COUNT(*) AS n,AVG(markout_5s_net_bps) AS m5,"
-            "AVG(markout_15s_net_bps) AS m15,AVG(markout_30s_net_bps) AS m30,"
-            "AVG(markout_60s_net_bps) AS m60 FROM post_only_probes WHERE session_id=? GROUP BY status",
+    uri = Path(db_path).resolve().as_uri() + "?mode=ro"
+    with closing(sqlite3.connect(uri, uri=True)) as conn:
+        conn.execute("BEGIN")
+        conn.row_factory = sqlite3.Row
+        session = conn.execute("SELECT * FROM sessions ORDER BY id DESC LIMIT 1").fetchone()
+        if session is None:
+            return "Database has no sessions."
+        sid = session["id"]
+        trades = conn.execute("SELECT * FROM trades WHERE session_id=? ORDER BY closed_at", (sid,)).fetchall()
+        decisions = conn.execute("SELECT * FROM trade_decisions WHERE session_id=?", (sid,)).fetchall()
+        observations = conn.execute("SELECT COUNT(*) FROM market_observations WHERE session_id=?", (sid,)).fetchone()[0]
+        events = conn.execute(
+            "SELECT event,details FROM bot_events WHERE session_id=? AND event IN ('SESSION_START','UNIVERSE_SELECTION') ORDER BY id",
             (sid,),
         ).fetchall()
-    except sqlite3.OperationalError:
-        post_only_rows = []
-    conn.close()
+        try:
+            post_only_rows = conn.execute(
+                "SELECT status,COUNT(*) AS n,AVG(markout_5s_net_bps) AS m5,"
+                "AVG(markout_15s_net_bps) AS m15,AVG(markout_30s_net_bps) AS m30,"
+                "AVG(markout_60s_net_bps) AS m60 FROM post_only_probes WHERE session_id=? GROUP BY status",
+                (sid,),
+            ).fetchall()
+        except sqlite3.OperationalError:
+            post_only_rows = []
 
     gross = sum(float(t["gross_pnl"]) for t in trades)
     fees = sum(float(t["fees"]) for t in trades)
@@ -41,7 +42,7 @@ def create_report(db_path: str, out_dir: str | None = None) -> str:
     pf_loss = abs(sum(float(t["net_pnl"]) for t in trades if float(t["net_pnl"]) < 0))
     profit_factor = pf_gain / pf_loss if pf_loss else float("inf")
     drawdown = 0.0
-    equity = high_water = float(sessions[0]["initial_balance"] or 0)
+    equity = high_water = float(session["initial_balance"] or 0)
     for trade in trades:
         equity += float(trade["net_pnl"])
         high_water = max(high_water, equity)
@@ -49,8 +50,8 @@ def create_report(db_path: str, out_dir: str | None = None) -> str:
 
     lines = [
         f"TopAI Scalper v21.0.0 report — session {sid}",
-        f"Started: {sessions[0]['started_at']}",
-        f"Session status: {sessions[0]['status']} | ended: {sessions[0]['ended_at'] or 'not recorded'}",
+        f"Started: {session['started_at']}",
+        f"Session status: {session['status']} | ended: {session['ended_at'] or 'not recorded'}",
         f"Trades: {len(trades)} | wins: {wins} | losses: {losses} | win rate: {wins / len(trades) * 100:.1f}%" if trades else "Trades: 0",
         f"Gross PnL: {gross:.4f} USDT | fees: {fees:.4f} USDT | net: {net:.4f} USDT",
         f"Profit factor (net): {profit_factor:.3f} | max closed-trade drawdown: {drawdown * 100:.3f}%",

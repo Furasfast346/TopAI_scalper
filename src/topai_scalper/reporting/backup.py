@@ -14,7 +14,7 @@ def backup_database(source_path: str, destination_path: str) -> str:
     destination.parent.mkdir(parents=True, exist_ok=True)
     if destination.resolve() == source.resolve():
         raise ValueError("Source and destination must be different files")
-    src = sqlite3.connect(f"file:{source.resolve()}?mode=ro", uri=True, timeout=30)
+    src = sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True, timeout=30)
     dst = sqlite3.connect(destination, timeout=30)
     try:
         src.backup(dst, pages=256, sleep=0.05)
