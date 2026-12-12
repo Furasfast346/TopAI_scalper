@@ -41,8 +41,11 @@ OFI, microprice, L2 depth imbalance, aggressive trade flow и absorption исп�
 Нужен Python 3.11+.
 
 ```bash
-unzip TopAI_V21_PAPER.zip
-cd topai_scalper_v21
+git clone https://github.com/Furasfast346/TopAI_scalper.git
+cd TopAI_scalper
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
 cp .env.example .env
 chmod +x run.sh run-paper-core3.sh run-paper-btc.sh test.sh
 ./test.sh
@@ -96,4 +99,3 @@ python -m topai_scalper.reporting.backup data/topai_v21_core3_paper.sqlite3
 - Stoikov, *The Micro-Price: A High Frequency Estimator of Future Prices*: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2970694
 - NautilusTrader Bybit L2 replay tutorial: https://nautilustrader.io/docs/latest/tutorials/backtest_orderbook_bybit/
 - Hummingbot Avellaneda–Stoikov documentation: https://hummingbot.org/strategies/v1-strategies/avellaneda-market-making/
-# TopAI_scalper
